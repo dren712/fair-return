@@ -269,3 +269,4 @@ body{background:radial-gradient(ellipse 65% 410px at 72% 0,color-mix(in srgb,var
 .foot div{display:flex;gap:12px}
 @media(max-width:760px){.hero{grid-template-columns:1fr;gap:18px;padding:30px 0 22px}.hero-card{display:none}.hero h1{font-size:clamp(36px,7vw,52px)}.top,main,.foot{width:calc(100% - 32px)}}
 @media(max-width:480px){.network-pill{display:none}.brand{font-size:16px;gap:6px}.top-tools{gap:4px}.top-tools .ghost{padding-inline:8px}.top select{padding-left:7px}.hero .lede{font-size:15px}}
+@media(max-width:360px){.address-copy{flex-wrap:wrap;max-width:100%}}
