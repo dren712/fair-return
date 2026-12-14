@@ -1,0 +1,24 @@
+{
+  "name": "fair-return",
+  "version": "0.1.0",
+  "private": true,
+  "description": "You lent or paid SOL and the price moved. Three fair ways to give it back, a payment request for the one you agree, and a check that it came back.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node --test",
+    "test:live": "node scripts/live-check.mjs",
+    "test:browser": "node scripts/browser-check.mjs",
+    "archive": "node scripts/archive.mjs",
+    "record-return": "node scripts/record-return.mjs"
+  },
+  "devDependencies": {
+    "jsqr": "^1.4.0",
+    "playwright": "^1.56.0",
+    "pngjs": "^7.0.0"
+  }
+}

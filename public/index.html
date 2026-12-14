@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fair Return: same coins or same value?</title>
+<meta name="description" content="You lent a friend 1 SOL. What do they owe you? See three fair answers side by side, using the real Solana transfer and CoinGecko prices.">
+<link rel="icon" href="/mark.svg" type="image/svg+xml">
+<script>
+(function () {
+  var t = null;
+  try { t = localStorage.getItem('fr-theme'); } catch (e) {}
+  if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  document.documentElement.dataset.theme = t;
+})();
+</script>
+<link rel="preload" href="/fonts/newsreader-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<a class="skip" href="#slip">Skip to the comparison</a>
+
+<header class="top">
+  <a class="brand" href="/" aria-label="Fair Return home">
+    <svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true"><path d="M4 21h20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M8 21V7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path class="mark-accent" d="M19 21v-8" stroke-width="3" stroke-linecap="round"/><path d="M11 7h8v6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2 2.5" stroke-linecap="round"/></svg>
+    <span>Fair Return</span>
+  </a>
+  <div class="top-tools">
+    <label class="currency">
+      <span class="sr">Show values in</span>
+      <select id="currency" aria-label="Currency">
+        <option value="usd">USD $</option>
+        <option value="eur">EUR €</option>
+        <option value="gbp">GBP £</option>
+        <option value="inr">INR ₹</option>
+      </select>
+    </label>
+    <button id="theme" class="ghost" type="button" aria-label="Switch between light and dark theme"><span id="theme-label">Dark</span></button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>You lent a friend 1&nbsp;SOL. What do they owe you?</h1>
+    <p class="lede">The same 1 SOL, what it was worth that day, or halfway? All three are fair, and after a price move they are far apart. Fair Return reads the real transfer on Solana, shows the three side by side, writes the payment request for the one you agree, and checks that it came back.</p>
+    <p class="quiet">No wallet connection or sign-up needed. Fair Return never holds or sends money. It works for refunds and deposits too.</p>
+  </section>
+
+  <nav class="tabs" aria-label="Choose what to compare">
+    <div class="seg" role="group">
+      <button type="button" data-view="loan" aria-pressed="true">A loan <small>example</small></button>
+      <button type="button" data-view="refund" aria-pressed="false">A refund <small>example</small></button>
+      <button type="button" data-view="deposit" aria-pressed="false">A deposit <small>example</small></button>
+      <button type="button" data-view="recorded" aria-pressed="false" hidden>A real return <small>devnet</small></button>
+      <button type="button" data-view="own" aria-pressed="false">Your own transfer</button>
+    </div>
+  </nav>
+
+  <form id="own" class="own" hidden novalidate>
+    <label for="sig">Paste the transaction signature of the original transfer</label>
+    <p class="hint" id="sig-hint">Your wallet lists it as "Transaction ID" or "Signature" in the transfer's details. It is public, so sharing it is safe. Transfers from the last 365 days work.</p>
+    <div class="own-row">
+      <input id="sig" name="sig" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="sig-hint sig-error" placeholder="e.g. 21aZQnBS…YVRqU">
+      <button class="primary" type="submit">Compare</button>
+    </div>
+    <p class="field-error" id="sig-error" role="alert" hidden></p>
+    <fieldset class="kind">
+      <legend>What was it?</legend>
+      <label><input type="radio" name="kind" value="loan" checked> A loan to repay</label>
+      <label><input type="radio" name="kind" value="refund"> A purchase to refund</label>
+      <label><input type="radio" name="kind" value="deposit"> A deposit to return</label>
+    </fieldset>
+    <fieldset class="kind">
+      <legend>Which network?</legend>
+      <label><input type="radio" name="net" value="mainnet" checked> Mainnet <small>real SOL</small></label>
+      <label><input type="radio" name="net" value="devnet"> Devnet <small>test SOL, no value</small></label>
+    </fieldset>
+  </form>
+
+  <p id="status" class="sr" role="status" aria-live="polite"></p>
+  <section id="slip" class="slip" aria-label="Comparison" tabindex="-1"></section>
+
+  <section class="refusals" aria-labelledby="refusals-h">
+    <h2 id="refusals-h">What Fair Return will not compare</h2>
+    <p>If the chain does not show one clear SOL transfer, you get a reason instead of a number. These are real recorded transactions:</p>
+    <div id="refusal-list" class="refusal-list"></div>
+  </section>
+
+  <section class="how" aria-labelledby="how-h">
+    <h2 id="how-h">Where the numbers come from</h2>
+    <dl>
+      <div><dt>The transfer</dt><dd>Read from Solana mainnet once it is finalized. The amount must match the wallets' balance changes, or it is refused.</dd></div>
+      <div><dt>The price that day</dt><dd>The CoinGecko sample closest to the transfer. Its time and distance from the transfer are shown. Hourly for older transfers.</dd></div>
+      <div><dt>Today's rate</dt><dd>CoinGecko's current SOL price, at most 15 minutes old. If it is older, no amounts that depend on it are shown.</dd></div>
+      <div><dt>The request</dt><dd>A Solana Pay transfer request for the agreed amount, with a memo naming the original transfer. It opens in the payer's own wallet; Fair Return has no wallet and no keys.</dd></div>
+      <div><dt>The return check</dt><dd>Read from Solana mainnet. It must reach the wallet that is owed, cover the agreed amount and carry the memo. Part payments, tokens and transfers without the memo are not matched.</dd></div>
+      <div><dt>What it is not</dt><dd>Not a ruling or legal advice. It cannot know why SOL was sent. Network fees are left out.</dd></div>
+    </dl>
+  </section>
+</main>
+
+<footer class="foot">
+  <p><a href="https://www.coingecko.com" target="_blank" rel="noopener">Price data by CoinGecko</a> · Transfers read from Solana mainnet · Fair Return never holds or sends funds</p>
+</footer>
+
+<script src="/vendor/qrcode.js"></script>
+<script type="module" src="/app.js"></script>
+</body>
+</html>
