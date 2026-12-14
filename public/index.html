@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fair Return: same coins or same value?</title>
 <meta name="description" content="You lent a friend 1 SOL. What do they owe you? See three fair answers side by side, using the real Solana transfer and CoinGecko prices.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Fair Return · Same coins or same value?">
+<meta property="og:description" content="Compare three ways to settle a SOL transfer, using on-chain evidence and CoinGecko prices.">
+<meta property="og:image" content="/og.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/mark.svg" type="image/svg+xml">
 <script>
 (function () {
@@ -42,9 +47,10 @@
 
 <main>
   <section class="hero">
+    <p class="eyebrow">A return receipt for Solana</p>
     <h1>You lent a friend 1&nbsp;SOL. What do they owe you?</h1>
-    <p class="lede">The same 1 SOL, what it was worth that day, or halfway? All three are fair, and after a price move they are far apart. Fair Return reads the real transfer on Solana, shows the three side by side, writes the payment request for the one you agree, and checks that it came back.</p>
-    <p class="quiet">No wallet connection or sign-up needed. Fair Return never holds or sends money. It works for refunds and deposits too.</p>
+    <p class="lede">The same SOL, the same value, or halfway? Compare all three using the original transfer and CoinGecko prices. Agree an amount and check when it comes back.</p>
+    <p class="quiet">No sign-up or wallet required to compare. Fair Return never holds or sends funds.</p>
   </section>
 
   <nav class="tabs" aria-label="Choose what to compare">
@@ -59,7 +65,7 @@
 
   <form id="own" class="own" hidden novalidate>
     <label for="sig">Paste the transaction signature of the original transfer</label>
-    <p class="hint" id="sig-hint">Your wallet lists it as "Transaction ID" or "Signature" in the transfer's details. It is public, so sharing it is safe. Transfers from the last 365 days work.</p>
+    <p class="hint" id="sig-hint">Find the public Transaction ID or Signature in your wallet’s transfer details. Never enter a recovery phrase or private key.</p>
     <div class="own-row">
       <input id="sig" name="sig" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="sig-hint sig-error" placeholder="e.g. 21aZQnBS…YVRqU">
       <button class="primary" type="submit">Compare</button>

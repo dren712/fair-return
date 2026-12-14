@@ -2,7 +2,7 @@ import { compareRefunds, explain, formatMoney, formatPrice, formatSol, valueCent
 import { solanaPayUrl, memoFor, isLamports } from '/lib/request.js';
 import { buildAgreement } from '/lib/agreement.js';
 import { isSignature } from '/lib/transfer.js';
-import { CLUSTERS, clusterOf, explorerUrl } from '/lib/cluster.js';
+import { CLUSTERS, accountExplorerUrl, clusterOf, explorerUrl } from '/lib/cluster.js';
 import { termsText, verifyTerms, verifySignature, signatureBlock, TERMS_REFUSALS } from '/lib/terms.js';
 import { signingWallets, signWith } from '/wallets.js';
 
@@ -19,6 +19,10 @@ const netWords = (r) => (netOf(r) === 'local' ? 'a local test validator' : netOf
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const short = (a) => `${a.slice(0, 4)}…${a.slice(-4)}`;
 const explorer = (sig) => explorerUrl(sig, netOf());
+const address = (key) => {
+  const url = accountExplorerUrl(key, netOf());
+  return `<span class="address-copy">${url ? `<a href="${url}" title="${esc(key)}" target="_blank" rel="noopener" aria-label="View account ${short(key)} on Solana Explorer">${short(key)}</a>` : `<span title="${esc(key)}">${short(key)}</span>`}<button type="button" class="ghost" data-copy-address="${esc(key)}" aria-label="Copy address ${short(key)}">Copy</button></span>`;
+};
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 
 const fmtLocal = (sec) => new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(sec * 1000));
@@ -89,7 +93,7 @@ async function load({ keep = false, link = null } = {}) {
 function renderLoading() {
   const what = state.view === 'own' ? 'Reading the transfer from Solana and its prices from CoinGecko' : 'Opening the recorded transfer';
   slip.setAttribute('aria-busy', 'true');
-  slip.innerHTML = `<div class="loading"><div class="pulse" aria-hidden="true"></div><p>${what}…</p></div>`;
+  slip.innerHTML = `<div class="loading"><div class="pulse" aria-hidden="true"></div><p>${what}…</p><div class="slip-skeleton" aria-hidden="true"><i></i><i></i><i></i></div></div>`;
   status.textContent = `${what}.`;
 }
 
@@ -120,8 +124,8 @@ function evidence(r) {
     <h2 id="ev-h">The transfer</h2>
     <p class="ev-line"><b class="num">${formatSol(t.lamports)}</b> sent on <b>${fmtLocal(t.blockTime)}</b></p>
     <dl class="facts">
-      <div><dt>From (${k.sender.slice(4)})</dt><dd class="num" title="${esc(t.from)}">${short(t.from)}</dd></div>
-      <div><dt>To (${k.returner.slice(4)})</dt><dd class="num" title="${esc(t.to)}">${short(t.to)}</dd></div>
+      <div><dt>From (${k.sender.slice(4)})</dt><dd class="num">${address(t.from)}</dd></div>
+      <div><dt>To (${k.returner.slice(4)})</dt><dd class="num">${address(t.to)}</dd></div>
       <div><dt>Time on chain</dt><dd class="num">${fmtUtc(t.blockTime)}</dd></div>
       <div><dt>Check</dt><dd><span class="ok">Verified transfer</span>: finalized, one SOL transfer, balances match</dd></div>
       ${t.memo ? `<div><dt>Note from sender</dt><dd>${esc(t.memo)}</dd></div>` : ''}
@@ -322,7 +326,7 @@ function agreedSteps(r) {
   const memo = memoFor(t.signature);
   const facts = `
     <dl class="facts req-facts">
-      <div><dt>Pay to (${k.sender.slice(4)})</dt><dd class="num" title="${esc(t.from)}">${short(t.from)}</dd></div>
+      <div><dt>Pay to (${k.sender.slice(4)})</dt><dd class="num">${address(t.from)}</dd></div>
       <div><dt>Amount</dt><dd class="num">${formatSol(a.lamports)}</dd></div>
       <div><dt>Memo</dt><dd class="num">${esc(MEMO_SHOWN(memo))}</dd></div>
     </dl>`;
@@ -551,6 +555,18 @@ slip.addEventListener('click', async (e) => {
   const say = async (text, where) => {
     try { await navigator.clipboard.writeText(text); $(where).textContent = 'Copied.'; } catch { $(where).textContent = 'Copy is blocked here.'; }
   };
+  const copyAddress = e.target.closest('[data-copy-address]');
+  if (copyAddress) {
+    try {
+      await navigator.clipboard.writeText(copyAddress.dataset.copyAddress);
+      copyAddress.textContent = 'Copied';
+      status.textContent = 'Address copied.';
+    } catch {
+      copyAddress.textContent = 'Copy blocked';
+      status.textContent = 'This browser blocked copying. Open the account in Solana Explorer to copy it.';
+    }
+    return;
+  }
   if (e.target.id === 'copy-req') return say(e.target.dataset.url, '#copied-req');
   if (e.target.id === 'copy-link') return say(location.href, '#copied');
   const dev = e.target.closest('[data-dev]');

@@ -78,6 +78,10 @@ const sim = async (p, which, re) => { await p.click(`[data-sim="${which}"]`); aw
 await run('01-loan-desktop', { act: async (p) => {
   const t = await txt(p); for (const w of [/Same coins/, /Same value/, /Split the difference/, /Sample/, /1\.00 SOL/, /hourly/]) assert.match(t, w);
   assert.equal(await p.locator('.option').count(), 3);
+  const sender = p.locator('.evidence [data-copy-address]').first();
+  const address = await sender.getAttribute('data-copy-address');
+  assert.match(address, /^[1-9A-HJ-NP-Za-km-z]{32,44}$/);
+  assert.equal(await sender.locator('..').locator('a').getAttribute('href'), 'https://explorer.solana.com/address/' + address);
   assert.ok(await p.locator('.agree .primary').isDisabled(), 'agree gated until a choice');
   assert.equal(await p.locator('.qr').count(), 0);
 }});
