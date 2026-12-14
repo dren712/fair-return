@@ -16,7 +16,7 @@ import { createApp } from '../server/index.js';
 import { encode58 } from '../lib/base58.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const out = `${ROOT}docs/screenshots`;
+const out = process.env.FAIR_RETURN_SCREENSHOT_DIR || `${ROOT}docs/screenshots`;
 const scratch = `${ROOT}.browser-check`;
 await mkdir(out, { recursive: true });
 await mkdir(scratch, { recursive: true });
@@ -199,7 +199,7 @@ await run('x-keyboard', { save: false, act: async (p) => {
   return seen.join('>');
 }});
 await run('08-dark-desktop', { theme: 'dark', act: async (p) => { assert.equal(await p.evaluate(() => document.documentElement.dataset.theme), 'dark'); await agree(p, 'sameValue'); await sim(p, 'exact', 'Returned as agreed'); }});
-await run('x-theme-toggle', { save: false, act: async (p) => { await p.click('#theme'); assert.equal(await p.evaluate(() => document.documentElement.dataset.theme), 'dark'); await p.reload(); assert.equal(await p.evaluate(() => document.documentElement.dataset.theme), 'dark'); }});
+await run('x-theme-toggle', { save: false, act: async (p) => { assert.equal(await p.evaluate(() => document.documentElement.dataset.theme), 'dark'); await p.click('#theme'); assert.equal(await p.evaluate(() => document.documentElement.dataset.theme), 'light'); await p.reload(); assert.equal(await p.evaluate(() => document.documentElement.dataset.theme), 'light'); }});
 await run('09-loan-phone', { w: 390, h: 844, act: async (p) => { await agree(p, 'sameValue'); await sim(p, 'exact', 'Returned as agreed'); }});
 await run('10-loan-phone-first-screen', { w: 390, h: 844, full: false });
 await run('x-phone-320-dark-inr', { save: false, w: 320, h: 700, theme: 'dark', act: async (p) => { await p.selectOption('#currency', 'inr'); await p.waitForFunction(() => /₹/.test(document.querySelector('#slip').innerText)); await agree(p, 'sameValue'); await sim(p, 'short', 'Still owed'); }});
