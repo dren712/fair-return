@@ -1,0 +1,17 @@
+{
+  "framework": null,
+  "buildCommand": "mkdir -p .vercel-static && cp public/mark.svg .vercel-static/",
+  "outputDirectory": ".vercel-static",
+  "functions": {
+    "api/dispatch.js": {
+      "includeFiles": "{public/**,lib/**,fixtures/**}",
+      "maxDuration": 60
+    }
+  },
+  "routes": [
+    {
+      "src": "/(.*)",
+      "dest": "/api/dispatch?__pathname=$1"
+    }
+  ]
+}

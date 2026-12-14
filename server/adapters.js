@@ -4,7 +4,7 @@ const NOT_FOUND = new Error('not found');
 
 export function config(env = process.env) {
   const key = (env.COINGECKO_API_KEY || '').trim();
-  const plan = (env.COINGECKO_API_PLAN || 'demo').trim().toLowerCase() === 'pro' ? 'pro' : 'demo';
+  const plan = (env.COINGECKO_API_PLAN || '').trim().toLowerCase() === 'demo' ? 'demo' : 'pro';
   return {
     rpcUrl: (env.SOLANA_RPC_URL || 'https://api.mainnet-beta.solana.com').trim(),
     devnetRpcUrl: (env.SOLANA_DEVNET_RPC_URL || 'https://api.devnet.solana.com').trim(),

@@ -57,9 +57,13 @@ node scripts/record-return.mjs local    # local solana-test-validator (127.0.0.1
 | `SOLANA_RPC_URL` | `https://api.mainnet-beta.solana.com` | Any mainnet RPC |
 | `SOLANA_DEVNET_RPC_URL` | `https://api.devnet.solana.com` | Any devnet RPC (used when Devnet is selected) |
 | `COINGECKO_API_KEY` | empty | Optional. Sent only from the server, never to the browser |
-| `COINGECKO_API_PLAN` | `demo` | `demo` or `pro`. `pro` uses `pro-api.coingecko.com` and lifts the 365-day history limit |
+| `COINGECKO_API_PLAN` | `pro` when keyed | Set `demo` only for a Demo key. The Pro host lifts the 365-day public history limit |
 
-## How CoinGecko is used
+### Vercel
+
+Import this repository with the Other preset. `vercel.json` serves the app and read-only API together. Add the optional variables from `.env.example` as server-side project environment variables; use a full HTTPS URL for any custom Solana RPC.
+
+## How CoinGecko API is used
 
 CoinGecko is the only price source; without it there is no comparison.
 
@@ -68,9 +72,9 @@ CoinGecko is the only price source; without it there is no comparison.
 | `GET /api/v3/coins/solana/market_chart/range` | The SOL price at the time of the original transfer. The closest sample is used and its resolution (5-minute, hourly or daily) and distance from the transfer are shown. A sample more than one hour away is refused. |
 | `GET /api/v3/simple/price` (`include_last_updated_at=true`) | Today's SOL price. Older than 15 minutes is refused as stale. |
 
-The app works without a key. The public API serves history for the last 365 days only, so older transfers are refused with that reason rather than estimated. When `COINGECKO_API_KEY` is set on the server with `COINGECKO_API_PLAN=pro`, requests use `pro-api.coingecko.com/api/v3` with the `x-cg-pro-api-key` header (otherwise `api.coingecko.com/api/v3`, with `x-cg-demo-api-key` when a key is set). "Price data by CoinGecko" is shown in the footer and in every agreement.
+The app works without a key. The public API serves history for the last 365 days only, so older transfers are refused with that reason rather than estimated. With a server-side `COINGECKO_API_KEY`, requests default to `pro-api.coingecko.com/api/v3` with the `x-cg-pro-api-key` header. Set `COINGECKO_API_PLAN=demo` to use `api.coingecko.com/api/v3` with `x-cg-demo-api-key`. "Price data by CoinGecko" is shown in the footer and in every agreement.
 
-## How Solana is used
+## Solana integration
 
 | Call | Used for |
 | --- | --- |

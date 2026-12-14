@@ -96,7 +96,7 @@ test('agreement text carries the evidence and the chosen amount, for both choice
 });
 test('API key stays server-side: demo and pro headers, never in a URL', async () => {
   assert.deepEqual(config({}).cgHeaders, {});
-  assert.deepEqual(config({ COINGECKO_API_KEY: 'k' }).cgHeaders, { 'x-cg-demo-api-key': 'k' });
+  assert.deepEqual(config({ COINGECKO_API_KEY: 'k', COINGECKO_API_PLAN: 'demo' }).cgHeaders, { 'x-cg-demo-api-key': 'k' });
   const pro = config({ COINGECKO_API_KEY: 'k', COINGECKO_API_PLAN: 'pro' });
   assert.equal(pro.paidHistory, true);
   const urls = [];
@@ -141,9 +141,23 @@ test('365-day limit: the refusal names the limit, the age and the way out', asyn
   assert.equal((await live({}, { nowSec: T + 365 * 86400 + 3600 })).refusal.code, 'history_out_of_range');
 });
 
+test('hosted entry serves the client library and preserves API query parameters', async () => {
+  const { createServer } = await import('node:http');
+  const { default: dispatch } = await import('../api/dispatch.js');
+  const server = createServer(dispatch);
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${server.address().port}/api/dispatch?__pathname=`;
+  try {
+    assert.match(await (await fetch(base + 'lib/agreement.js')).text(), /buildAgreement/);
+    const r = await fetch(base + 'api/refusal&id=failed');
+    assert.equal(r.status, 200);
+    assert.equal((await r.json()).refusal.code, 'failed');
+  } finally { server.close(); }
+});
+
 test('a demo key does not lift the 365-day limit; a pro key does (stubbed, not run against CoinGecko)', async () => {
   const old = T + 800 * 86400;
-  const demo = await live({ cfg: config({ COINGECKO_API_KEY: 'k' }) }, { nowSec: old });
+  const demo = await live({ cfg: config({ COINGECKO_API_KEY: 'k', COINGECKO_API_PLAN: 'demo' }) }, { nowSec: old });
   assert.equal(demo.refusal.code, 'history_out_of_range');
   const pro = await live({ cfg: config({ COINGECKO_API_KEY: 'k', COINGECKO_API_PLAN: 'pro' }), getCurrentPrices: async () => ({ usd: 57.45, eur: 50, gbp: 43, inr: 5000, updatedAt: old - 30, fetchedAt: old }) }, { nowSec: old });
   assert.equal(pro.refusal, undefined);
@@ -160,7 +174,8 @@ test('pro key: pro host and x-cg-pro-api-key on both CoinGecko calls, never in a
   assert.equal(none.cgBase, 'https://api.coingecko.com/api/v3');
   assert.deepEqual(none.cgHeaders, {});
   assert.equal(none.paidHistory, false);
-  assert.equal(config({ COINGECKO_API_KEY: KEY }).cgBase, 'https://api.coingecko.com/api/v3');
+  assert.deepEqual(config({ COINGECKO_API_KEY: KEY }), cfg);
+  assert.deepEqual(config({ COINGECKO_API_KEY: KEY, COINGECKO_API_PLAN: '' }), cfg);
 
   const calls = [];
   const a = createAdapters(cfg, async (url, init = {}) => {

@@ -20,7 +20,7 @@ const TYPES = {
 
 const loadJson = async (p) => JSON.parse(await readFile(join(ROOT, p), 'utf8'));
 
-export async function createApp({ adapters = createAdapters(config()), now = () => Math.floor(Date.now() / 1000) } = {}) {
+export async function createHandler({ adapters = createAdapters(config()), now = () => Math.floor(Date.now() / 1000) } = {}) {
   const samples = await loadJson('fixtures/samples.json');
   // A real loan and returns recorded on a test network by scripts/record-return.mjs: devnet if recorded, else a local validator.
   const devnet = await loadJson('fixtures/devnet.json').catch(() => loadJson('fixtures/localnet.json')).catch(() => null);
@@ -76,7 +76,7 @@ export async function createApp({ adapters = createAdapters(config()), now = () 
     res.end(data);
   }
 
-  return createServer(async (req, res) => {
+  return async (req, res) => {
     try {
       const url = new URL(req.url, 'http://localhost');
       if (req.method !== 'GET' && req.method !== 'HEAD') return json(res, 405, { error: 'read-only' });
@@ -86,7 +86,11 @@ export async function createApp({ adapters = createAdapters(config()), now = () 
       if (!res.headersSent) json(res, 404, { error: 'not found' });
       else res.end();
     }
-  });
+  };
+}
+
+export async function createApp(options) {
+  return createServer(await createHandler(options));
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
