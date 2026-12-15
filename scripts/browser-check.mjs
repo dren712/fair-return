@@ -101,10 +101,12 @@ await run('02-loan-agreed-returned', { act: async (p) => {
 }});
 await run('03-loan-partial-return-refused', { act: async (p) => { await agree(p, 'split'); await sim(p, 'short', 'Still owed'); }});
 await run('04-refund-example', { act: async (p) => {
+  await p.locator('#other-examples summary').click();
   await p.locator('[data-view="refund"]').click(); await p.waitForFunction(() => /buyer|seller/.test(document.querySelector('#slip').innerText));
   const t = await txt(p); assert.match(t, /0\.352831 SOL/); assert.doesNotMatch(t, /lender|borrower/);
 }});
 await run('x-deposit-example', { save: false, act: async (p) => {
+  await p.locator('#other-examples summary').click();
   await p.locator('[data-view="deposit"]').click(); await p.waitForFunction(() => /holder/.test(document.querySelector('#slip').innerText));
   const t = await txt(p); assert.match(t, /1\.10 SOL/); assert.match(new URL(p.url()).search, /example=deposit/);
 }});
@@ -177,6 +179,7 @@ await run('x-simulation', { save: false, act: async (p) => {
   return amts.join(' = ') + ' ; +50%: ' + a2.join(' vs ');
 }});
 await run('x-rapid-switch', { save: false, act: async (p) => {
+  await p.locator('#other-examples summary').click();
   for (let i = 0; i < 6; i++) { await p.locator('[data-view="refund"]').click(); await p.locator('[data-view="deposit"]').click(); await p.locator('[data-view="loan"]').click(); }
   await p.locator('[data-view="refund"]').click(); await p.selectOption('#currency', 'inr'); await p.selectOption('#currency', 'eur');
   await p.waitForFunction(() => /€/.test(document.querySelector('#slip').innerText) && /0\.352831/.test(document.querySelector('#slip').innerText));
@@ -216,6 +219,7 @@ const dev = async (p, which, re) => { await p.click(`[data-dev="${which}"]`); aw
 if (recorded.returns.length) {
   const netRe = recorded.cluster === 'devnet' ? /Devnet/i : /Local validator/i;
   await run('11-real-return-matched', { act: async (p) => {
+    await p.locator('#other-examples summary').click();
     await p.locator('[data-view="recorded"]').click(); await p.waitForFunction(() => /throwaway test wallets/.test(document.querySelector('#slip').innerText));
     const t = await txt(p); assert.match(t, netRe); assert.match(t, /no value/); assert.match(t, /0\.10 SOL/);
     await agree(p, 'sameSol');
@@ -230,6 +234,7 @@ if (recorded.returns.length) {
     return `${recorded.cluster}: correct matched, partial and wrong-recipient refused`;
   }});
   await run('x-real-return-phone-dark', { save: false, w: 390, h: 844, theme: 'dark', act: async (p) => {
+    await p.locator('#other-examples summary').click();
     await p.locator('[data-view="recorded"]').click(); await p.waitForFunction(() => /throwaway test wallets/.test(document.querySelector('#slip').innerText));
     await agree(p, 'sameSol'); await dev(p, 'partial', 'Still owed');
   }});

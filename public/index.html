@@ -48,21 +48,26 @@
 
 <main>
   <section class="hero">
-    <div><p class="eyebrow">SOL TRANSFER WORKSPACE</p>
+    <div><p class="eyebrow">FRIEND LOAN CALCULATOR</p>
     <h1>You lent a friend <em>1&nbsp;SOL.</em><br>What do they owe you?</h1>
-    <p class="lede">Compare the same coins, the same value, or halfway using a verified transfer and CoinGecko prices.</p>
-    <a class="primary hero-cta" href="#compare-tabs">Compare a return ↓</a></div>
+    <p class="lede">Pay back the same amount, what it was worth that day, or split the difference.</p>
+    <a class="primary hero-cta" href="#compare-tabs">Compare repayments ↓</a></div>
     <aside class="hero-card" aria-label="Three ways to repay"><span class="eyebrow">ONE TRANSFER</span><strong>3</strong><span>ways to repay</span><ul><li>Same SOL</li><li>Same value</li><li>Halfway</li></ul></aside>
   </section>
 
   <nav id="compare-tabs" class="tabs" aria-label="Choose what to compare">
     <div class="seg" role="group">
-      <button type="button" data-view="loan" aria-pressed="true">A loan <small>example</small></button>
+      <button type="button" data-view="loan" aria-pressed="true">Try the example</button>
+      <button type="button" data-view="own" aria-pressed="false">Compare my loan</button>
+    </div>
+    <details id="other-examples">
+      <summary>Other examples</summary>
+      <div class="seg" role="group">
       <button type="button" data-view="refund" aria-pressed="false">A refund <small>example</small></button>
       <button type="button" data-view="deposit" aria-pressed="false">A deposit <small>example</small></button>
       <button type="button" data-view="recorded" aria-pressed="false" hidden>A real return <small>devnet</small></button>
-      <button type="button" data-view="own" aria-pressed="false">Your own transfer</button>
-    </div>
+      </div>
+    </details>
   </nav>
 
   <form id="own" class="own" hidden novalidate>

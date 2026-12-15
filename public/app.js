@@ -487,6 +487,7 @@ function syncUrl() {
 
 function setView(view, { focus = false, link = null } = {}) {
   state.view = view;
+  if (EXAMPLES.includes(view) && view !== 'loan') $('#other-examples').open = true;
   document.querySelectorAll('.tabs [data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
   document.querySelectorAll('#refusal-list [data-refusal]').forEach((b) => b.setAttribute('aria-pressed', String(`refusal:${b.dataset.refusal}` === view)));
   $('#own').hidden = view !== 'own';
