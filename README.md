@@ -91,6 +91,13 @@ The Anchor program in `programs/fair-return` stores one agreement PDA per lender
 
 The program records what the parties signed; it cannot independently prove the original transfer or fetch CoinGecko prices. For an own-transfer loan receipt on Devnet, the app looks for a finalized agreement matching the verified transfer signature, wallets and principal. This is a separate read-only panel: the CoinGecko quote, off-chain signatures and Solana Pay request do not write to the program or settle the PDA. No Mainnet program deployment is used.
 
+**Live Devnet demo:** [Open the settled receipt](https://fair-return-long-tail.vercel.app/?sig=2rTbPygiBBAtRJEMhoStHhj5AgAnAmZzBrmC2GmP9V4DG8jkyW8G86BkRPefXPZqdDkAvqJAG7cAJhBSJBV4QDvJ&kind=loan&net=devnet). The test wallets agreed to and repaid **0.03 Devnet SOL** (same SOL).
+
+- Program ID: [`6hzgHExn2FFtiqBp1hPySXERyX6pi3vDbWjnJocwq2xu`](https://solscan.io/account/6hzgHExn2FFtiqBp1hPySXERyX6pi3vDbWjnJocwq2xu?cluster=devnet) · [deployment transaction](https://solscan.io/tx/4XvkBErSZJ3HzvxeHWEmGh7brasvXq6qHCq6kDebWiYNM3f4y2uaDxPzrBm7nEmK1BctiH8azFixVCvb6fwwQEio?cluster=devnet)
+- [Agreement account](https://solscan.io/account/rZaJh8RpiG2EHSGESb7tzBYbgLd25b6UdFXANce5mSF?cluster=devnet) · [record](https://solscan.io/tx/2NyeXwPczTKLdBZDQPntod6YEUhULVDcEMdxE8uYeZKxCqa95txa2SLfu6RrueZKtvqhkapuPN7UPM75MGDxiwdp?cluster=devnet) → [accept](https://solscan.io/tx/mQgefUq7FsxrVkoHWosewsraewfuRYmey95zC3277xptFWkJP5N9YmsuzmvJwq63mBQ9WDe3CWnWYjWqPi5iAcD?cluster=devnet) → [settle](https://solscan.io/tx/2HResMFxjKkGkBvvbEbDXdSUVJ3iieqTe5HHoPCN1gth5JhpqE7VjZA7hArRbFtvA8Z6H5JvvxQtcVEn1gzu6i9L?cluster=devnet)
+
+The deployed binary was built with `cargo build-sbf --tools-version v1.54 --arch v3 -- --locked` and uploaded with Agave 4.5.0-rc.1. Devnet requires SBPF v3 or newer for fresh deployments; the local commands below test the same program source.
+
 Run the integration suite against an Agave local validator (Node 20+ and Agave 3.1.11, including `cargo-build-sbf`):
 
 ```sh
@@ -100,6 +107,35 @@ solana-test-validator --bind-address 127.0.0.1 --ledger target/agreement-test-le
   --bpf-program 6hzgHExn2FFtiqBp1hPySXERyX6pi3vDbWjnJocwq2xu target/deploy/fair_return.so
 # In a second terminal:
 npm --prefix tests/anchor run check
+```
+
+### Mainnet fork
+
+This is a **local Agave validator seeded with snapshots of two real mainnet wallet accounts**, not a deployment or transaction on mainnet. We used [this finalized 1 SOL System Program transfer](https://solscan.io/tx/4qX6wauE9XbQwAKe6Q2KKoRf4FpQKYEhoWg1KWx1gndQYoB4KJ5QVm1qEufabsYhzpAyELGeCKxsmD82rbDuJFWQ) at slot 481907327 (2026-12-15 18:30:06 UTC). The demo verifies both cloned accounts are present, then uses fresh local signing wallets. It records the real transfer signature and principal as a reference; the real wallets did not agree to or pay this loan.
+
+The recorded CoinGecko marks were **$55.96322918/SOL** at 18:30:00 UTC (six seconds before the original transfer) and **$55.95/SOL** at 20:56:23 UTC on December 15, 2026. Fair Return’s halfway quote was **1.000178731 SOL**. See [the pinned public inputs](tests/anchor/mainnet-reference.json).
+
+After installing the test dependencies and building the local SBF binary above, set `SOLANA_RPC_URL` to a mainnet RPC URL (we used Helius), stop any other local validator, and run:
+
+```sh
+solana-test-validator --bind-address 127.0.0.1 --url "$SOLANA_RPC_URL" \
+  --clone 7y4whZmw388w1ggjToDLSBLv47drw5SUXcLk6jtmwixd \
+  --clone 29UqxHhQDiWNfoZBe2PnKCjEYrjFVfU42vs3DK3oiYc9 \
+  --ledger target/mainnet-fork-ledger --reset \
+  --bpf-program 6hzgHExn2FFtiqBp1hPySXERyX6pi3vDbWjnJocwq2xu target/deploy/fair_return.so
+# In a second terminal:
+npm --prefix tests/anchor run check
+node tests/anchor/demo.mjs fork
+```
+
+The integration suite passed. Demo output (local signatures; not public explorer transactions):
+
+```text
+Agreement  EcD2s611sFbWjeM2Z98LMJtAmNkGFksLcadrwVjHLwE7
+Recorded   37m2QXr8jGgiSsVFLCDGZ8UcbQWMCLpYRhG7zmDWrQdSRmHiMdkzY3mmC7KprW5Q3Qww4hbGDs7zQqFDn8NZDRo2
+Accepted   4UvB58meftkRhuMYD7Sm3BqAey8ur9rkYE9ck2sTfUifFcnjTnw1LbWp4xjCWjMCcLWPnKGqxfrAQuMEA3U4Tk95
+Settled    4Pooy5fZgDCxWXoxNiRwCRNJUC6hHKzVMsfpELpAgZCwwBp45NH6kLVtPxuGamADNmuztk3VKkeQUhttbn84PTPh
+Status     Settled; 1000178731 lamports repaid (local test SOL)
 ```
 
 ## Data states

@@ -1,0 +1,13 @@
+{
+  "signature": "4qX6wauE9XbQwAKe6Q2KKoRf4FpQKYEhoWg1KWx1gndQYoB4KJ5QVm1qEufabsYhzpAyELGeCKxsmD82rbDuJFWQ",
+  "slot": 481907327,
+  "blockTime": "2026-12-15T18:30:06Z",
+  "from": "7y4whZmw388w1ggjToDLSBLv47drw5SUXcLk6jtmwixd",
+  "to": "29UqxHhQDiWNfoZBe2PnKCjEYrjFVfU42vs3DK3oiYc9",
+  "principalLamports": "1000000000",
+  "originalUsdE8": "5596322918",
+  "originalMarkTime": "2026-12-15T18:30:00Z",
+  "agreedUsdE8": "5595000000",
+  "agreedMarkTime": "2026-12-15T20:56:23Z",
+  "agreedLamports": "1000178731"
+}
