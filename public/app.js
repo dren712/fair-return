@@ -16,6 +16,11 @@ const netOf = (r = state.receipt) => clusterOf(r?.cluster);
 const ownNet = () => (new FormData($('#own')).get('net') === 'devnet' ? 'devnet' : 'mainnet');
 const devTag = (r) => (netOf(r) !== 'mainnet' ? `<span class="tag tag-dev">${CLUSTERS[netOf(r)].short}</span> ` : '');
 const netWords = (r) => (netOf(r) === 'local' ? 'a local test validator' : netOf(r));
+const showNetwork = (net) => {
+  $('#view-network').textContent = net === 'devnet' ? 'Devnet transfer · mainnet SOL prices'
+    : net === 'local' ? 'Local validator · mainnet SOL prices'
+    : net === 'mainnet' ? 'Solana mainnet' : 'Solana receipt';
+};
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const short = (a) => `${a.slice(0, 4)}…${a.slice(-4)}`;
@@ -101,6 +106,7 @@ async function load({ keep = false, link = null } = {}) {
 }
 
 function renderLoading() {
+  showNetwork(null);
   const what = state.view === 'own' ? 'Reading the transfer from Solana and its prices from CoinGecko' : 'Opening the recorded transfer';
   slip.setAttribute('aria-busy', 'true');
   slip.innerHTML = `<div class="loading"><div class="pulse" aria-hidden="true"></div><p>${what}…</p><div class="slip-skeleton" aria-hidden="true"><i></i><i></i><i></i></div></div>`;
@@ -440,6 +446,7 @@ function onChainAgreement(r) {
 
 function render() {
   const r = state.receipt;
+  showNetwork(r?.transfer ? netOf(r) : null);
   slip.removeAttribute('aria-busy');
   if (!r) return renderEmpty();
   if (r.refusal) return renderRefusal(r);

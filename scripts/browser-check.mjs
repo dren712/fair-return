@@ -222,6 +222,7 @@ if (recorded.returns.length) {
     await p.locator('#other-examples summary').click();
     await p.locator('[data-view="recorded"]').click(); await p.waitForFunction(() => /throwaway test wallets/.test(document.querySelector('#slip').innerText));
     const t = await txt(p); assert.match(t, netRe); assert.match(t, /no value/); assert.match(t, /0\.10 SOL/);
+    assert.match(await txt(p, '#view-network'), netRe);
     await agree(p, 'sameSol');
     assert.equal(await p.locator('.qr').count(), 0);
     const part = await dev(p, 'partial', 'Still owed'); assert.match(part, /Not matched/i); assert.match(part, /Still owed: 0\.06 SOL/);
