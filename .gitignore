@@ -5,3 +5,6 @@ node_modules/
 *.zip
 .DS_Store
 .browser-check/
+/target/
+/.anchor/
+*-keypair.json

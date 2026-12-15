@@ -4,6 +4,7 @@ import { buildAgreement } from '/lib/agreement.js';
 import { isSignature } from '/lib/transfer.js';
 import { CLUSTERS, accountExplorerUrl, clusterOf, explorerUrl } from '/lib/cluster.js';
 import { termsText, verifyTerms, verifySignature, signatureBlock, TERMS_REFUSALS } from '/lib/terms.js';
+import { readDevnetAgreement } from '/lib/onchain-agreement.js';
 import { signingWallets, signWith } from '/wallets.js';
 
 const $ = (s) => document.querySelector(s);
@@ -88,6 +89,15 @@ async function load({ keep = false, link = null } = {}) {
     }
   }
   render();
+  if (receipt.mode === 'live' && receipt.cluster === 'devnet' && receipt.transfer) {
+    readDevnetAgreement(receipt.transfer).then(
+      (agreement) => { receipt.onChainAgreement = agreement; },
+      () => { receipt.onChainAgreement = false; },
+    ).then(() => {
+      const section = id === state.request && $('#onchain-agreement');
+      if (section) section.outerHTML = onChainAgreement(receipt);
+    });
+  }
 }
 
 function renderLoading() {
@@ -418,6 +428,16 @@ function returnResult(r) {
 
 // ---------- render ----------
 
+function onChainAgreement(r) {
+  if (r.mode !== 'live' || r.cluster !== 'devnet' || state.kind !== 'loan' || !r.transfer) return '';
+  const a = r.onChainAgreement;
+  const detail = a === undefined ? 'Checking for a matching agreement…'
+    : a === false ? 'Devnet agreement could not be checked.'
+    : a === null ? 'No matching agreement found.'
+    : `<b>${esc(a.status)}</b> · ${esc(a.basis)} · ${formatSol(a.lamports)}. <a href="${accountExplorerUrl(a.pubkey, 'devnet')}" target="_blank" rel="noopener">View agreement account</a>.`;
+  return `<section id="onchain-agreement" class="evidence"><h2>On-chain agreement · Devnet</h2><p>${detail}</p><p>Separate from the off-chain quote, wallet signatures and payment request.</p></section>`;
+}
+
 function render() {
   const r = state.receipt;
   slip.removeAttribute('aria-busy');
@@ -431,6 +451,7 @@ function render() {
   slip.innerHTML = `
     ${modeLine(r)}
     ${evidence(r)}
+    ${onChainAgreement(r)}
     ${prices(r)}
     <section class="answers" aria-labelledby="an-h">
       <h2 id="an-h">${esc(text.headline)}${move}</h2>
@@ -462,7 +483,8 @@ function renderRefusal(r, transient = false) {
       ${sameCoins}
       ${sig ? `<p><a href="${explorer(sig)}" target="_blank" rel="noopener">View ${short(sig)} on Solana Explorer</a></p>` : ''}
       ${state.view === 'own' || transient ? `<button class="ghost" type="button" id="retry">Try again</button>` : ''}
-    </section>`;
+    </section>
+    ${onChainAgreement(r)}`;
   status.textContent = `Not compared. ${f.title}.`;
 }
 

@@ -1,0 +1,11 @@
+{
+  "name": "fair-return-anchor-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node run.mjs"
+  },
+  "dependencies": {
+    "@solana/web3.js": "1.98.4"
+  }
+}

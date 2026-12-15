@@ -85,6 +85,23 @@ The app works without a key. The public API serves history for the last 365 days
 
 The chain proves that SOL moved between two wallets. It does not prove why. The app says so.
 
+### On-chain loan agreements (Devnet)
+
+The Anchor program in `programs/fair-return` stores one agreement PDA per lender, borrower and original transfer signature. The lender records a **Proposed** agreement with the principal, selected basis (same SOL, same USD value or halfway), exact repayment lamports and two USD-per-SOL marks scaled by 10⁸. The borrower signs to mark it **Accepted**, then signs a settlement that sends those lamports directly to the lender and marks it **Settled** in the same transaction. It cannot settle twice. There is no escrow.
+
+The program records what the parties signed; it cannot independently prove the original transfer or fetch CoinGecko prices. For an own-transfer loan receipt on Devnet, the app looks for a finalized agreement matching the verified transfer signature, wallets and principal. This is a separate read-only panel: the CoinGecko quote, off-chain signatures and Solana Pay request do not write to the program or settle the PDA. No Mainnet program deployment is used.
+
+Run the integration suite against an Agave local validator (Node 20+ and Agave 3.1.11, including `cargo-build-sbf`):
+
+```sh
+npm ci --prefix tests/anchor
+cargo build-sbf -- --locked
+solana-test-validator --bind-address 127.0.0.1 --ledger target/agreement-test-ledger --reset \
+  --bpf-program 6hzgHExn2FFtiqBp1hPySXERyX6pi3vDbWjnJocwq2xu target/deploy/fair_return.so
+# In a second terminal:
+npm --prefix tests/anchor run check
+```
+
 ## Data states
 
 Every number carries its state on screen.

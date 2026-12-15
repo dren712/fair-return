@@ -1,0 +1,15 @@
+[toolchain]
+anchor_version = "0.31.1"
+
+[programs.localnet]
+fair_return = "6hzgHExn2FFtiqBp1hPySXERyX6pi3vDbWjnJocwq2xu"
+
+[programs.devnet]
+fair_return = "6hzgHExn2FFtiqBp1hPySXERyX6pi3vDbWjnJocwq2xu"
+
+[provider]
+cluster = "Localnet"
+wallet = "~/.config/solana/id.json"
+
+[scripts]
+test = "npm --prefix tests/anchor run check"
