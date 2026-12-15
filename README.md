@@ -4,7 +4,9 @@
 
 The same 1 SOL, what it was worth that day, or halfway between? After a price move these are far apart, and "pay me back" does not say which one you meant. Fair Return reads the real transfer on Solana, shows the three answers side by side, writes a payment request for the one the two of you agree, and then checks on chain that it came back.
 
-It works for a loan between friends first, and for a refund or a deposit the same way. No wallet connection, no sign-up. Fair Return never holds, sends or receives funds.
+It is designed first for loans between friends, and also works for refunds and deposits. You can compare repayments without a wallet or sign-up. Wallet signatures are optional, and Fair Return never holds, sends or receives funds.
+
+[Open the live calculator](https://fair-return-long-tail.vercel.app) · [View a settled devnet agreement](https://fair-return-long-tail.vercel.app/?sig=2rTbPygiBBAtRJEMhoStHhj5AgAnAmZzBrmC2GmP9V4DG8jkyW8G86BkRPefXPZqdDkAvqJAG7cAJhBSJBV4QDvJ&kind=loan&net=devnet)
 
 Built for the CoinGecko × Superteam "Long Tail" hackathon, Consumer Apps track.
 
@@ -21,6 +23,10 @@ Built for the CoinGecko × Superteam "Long Tail" hackathon, Consumer Apps track.
 4. **Request.** A Solana Pay transfer request (QR and link) for the agreed amount, paid to the original sender, with the memo `fair-return:<original signature>`. It opens in the payer's own wallet.
 5. **Check the return.** Paste the return signature, or let the app look for the memo in the latest 50 finalized transactions of the wallet that is owed. It matches only when the return reached the right wallet, covers the agreed amount, and carries the memo. The built-in recorded test-network example (`fixtures/localnet.json`) also replays a real 0.10 SOL loan and three real returns (exact with memo, 0.04 SOL partial, and wrong recipient) through the same checker.
 
+## Architecture
+
+The browser compares repayment amounts and checks any optional signatures. The server reads finalized transfers from Solana and prices from CoinGecko; provider credentials stay on that server. The separate devnet program records a repayment choice and can settle it when the borrower sends the agreed amount. The browser calculator does not need the program to make a comparison.
+
 ## Run it
 
 Needs Node.js 20 or newer. There are no dependencies to install.
@@ -28,7 +34,7 @@ Needs Node.js 20 or newer. There are no dependencies to install.
 ```bash
 cp .env.example .env   # optional; the app runs without it
 npm start              # http://localhost:4173
-npm test               # 84 offline tests
+npm test               # offline tests
 npm run test:live      # one real lookup against Solana and CoinGecko
 ```
 
@@ -87,7 +93,7 @@ The chain proves that SOL moved between two wallets. It does not prove why. The 
 
 ### On-chain loan agreements (Devnet)
 
-The Anchor program in `programs/fair-return` stores one agreement PDA per lender, borrower and original transfer signature. The lender records a **Proposed** agreement with the principal, selected basis (same SOL, same USD value or halfway), exact repayment lamports and two USD-per-SOL marks scaled by 10⁸. The borrower signs to mark it **Accepted**, then signs a settlement that sends those lamports directly to the lender and marks it **Settled** in the same transaction. It cannot settle twice. There is no escrow.
+The Anchor program in `programs/fair-return` stores one agreement account (PDA) per lender, borrower and original transfer signature. The lender calls `record_agreement` to save the principal, repayment choice, exact SOL amount and both USD-per-SOL prices. The borrower signs `accept_agreement`, then signs `settle` to send the agreed amount directly to the lender and mark the agreement **Settled** in the same transaction. It cannot settle twice. There is no escrow.
 
 The program records what the parties signed; it cannot independently prove the original transfer or fetch CoinGecko prices. For an own-transfer loan receipt on Devnet, the app looks for a finalized agreement matching the verified transfer signature, wallets and principal. This is a separate read-only panel: the CoinGecko quote, off-chain signatures and Solana Pay request do not write to the program or settle the PDA. No Mainnet program deployment is used.
 
