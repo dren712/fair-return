@@ -73,3 +73,6 @@ try {
   console.error('Agreement demo failed:', e.message.replaceAll(rpc, '[RPC]').replace(/api-key=[^&\s)]+/g, 'api-key=[REDACTED]'));
   process.exitCode = 1;
 }
+
+await Promise.all([process.stdout, process.stderr].map((stream) => new Promise((resolve) => stream.write('', resolve))));
+process.exit(process.exitCode ?? 0);
